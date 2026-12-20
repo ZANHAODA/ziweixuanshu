@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">紫微玄枢</string>
+    <string name="app_tagline">四柱八字 · 紫微飞星四化 · 专家解析</string>
+
+    <string name="nav_ziwei">紫微排盘</string>
+    <string name="nav_bazi">八字排盘</string>
+    <string name="nav_analysis">专家解析</string>
+    <string name="nav_profiles">命例档案</string>
+
+    <string name="action_new_profile">新建命例</string>
+    <string name="action_save">保存命例</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_retry">重试</string>
+    <string name="action_analyze_now">生成专家解析</string>
+    <string name="action_predict_fortune">推演大运流年运势</string>
+    <string name="action_clear_fly">清除飞星连线</string>
+
+    <string name="cd_celestial_banner">星象天图背景</string>
+    <string name="cd_add_profile">新建命例档案</string>
+    <string name="cd_edit_profile">编辑当前命例</string>
+    <string name="cd_delete_profile">删除命例档案</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_close">关闭</string>
+</resources>

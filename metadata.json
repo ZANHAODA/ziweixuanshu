@@ -1,0 +1,6 @@
+{
+  "name": "紫微玄枢",
+  "description": "专业八字排盘与紫微斗数飞星四化命理应用，支持四柱十神、十二宫飞星四化推演、深度命盘解析与流年大运运势预测。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "BirthProfile": {
+      "title": "BirthProfile",
+      "description": "A user's saved birth chart profile for BaZi and Zi Wei Dou Shu calculation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display label or name for the birth chart (1-40 chars)"
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["MALE", "FEMALE"],
+          "description": "Gender used for Yin-Yang direction of Da Yun and Da Xian"
+        },
+        "birthYear": {
+          "type": "integer",
+          "description": "Gregorian birth year (1901-2099)"
+        },
+        "birthMonth": {
+          "type": "integer",
+          "description": "Gregorian birth month (1-12)"
+        },
+        "birthDay": {
+          "type": "integer",
+          "description": "Gregorian birth day (1-31)"
+        },
+        "birthHour": {
+          "type": "integer",
+          "description": "Birth hour in 24-hour format (0-23)"
+        },
+        "birthMinute": {
+          "type": "integer",
+          "description": "Birth minute (0-59)"
+        },
+        "birthPlace": {
+          "type": "string",
+          "description": "Optional birth location label (0-60 chars)"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional user notes on this chart (0-300 chars)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "gender",
+        "birthYear",
+        "birthMonth",
+        "birthDay",
+        "birthHour",
+        "birthMinute",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnalysisRecord": {
+      "title": "AnalysisRecord",
+      "description": "Saved AI-generated chart analysis or fortune prediction linked to a birth profile.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "profileId": {
+          "type": "string",
+          "description": "Document ID of the associated BirthProfile"
+        },
+        "profileName": {
+          "type": "string",
+          "description": "Snapshot of the profile display name (1-40 chars)"
+        },
+        "analysisType": {
+          "type": "string",
+          "enum": [
+            "COMPREHENSIVE",
+            "ZIWEI_SIHUA",
+            "BAZI_DESTINY",
+            "ANNUAL_FORTUNE",
+            "DECADE_FORTUNE"
+          ],
+          "description": "Category of chart interpretation or fortune prediction"
+        },
+        "targetYear": {
+          "type": "integer",
+          "description": "Target year for annual/decade fortune prediction (1901-2100)"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short key takeaway summary (1-500 chars)"
+        },
+        "content": {
+          "type": "string",
+          "description": "Full detailed reading text (1-16000 chars)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": [
+        "userId",
+        "profileId",
+        "profileName",
+        "analysisType",
+        "targetYear",
+        "summary",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/birthProfiles/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/BirthProfile"
+      },
+      "description": "User-owned saved birth chart profiles."
+    },
+    "/users/{userId}/analysisRecords/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/AnalysisRecord"
+      },
+      "description": "User-owned saved AI chart analysis and fortune prediction records."
+    }
+  }
+}

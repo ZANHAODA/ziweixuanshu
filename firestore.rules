@@ -1,0 +1,130 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBirthProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             data.gender is string && data.gender in ['MALE', 'FEMALE'] &&
+             data.birthYear is int && data.birthYear >= 1901 && data.birthYear <= 2099 &&
+             data.birthMonth is int && data.birthMonth >= 1 && data.birthMonth <= 12 &&
+             data.birthDay is int && data.birthDay >= 1 && data.birthDay <= 31 &&
+             data.birthHour is int && data.birthHour >= 0 && data.birthHour <= 23 &&
+             data.birthMinute is int && data.birthMinute >= 0 && data.birthMinute <= 59 &&
+             (!('birthPlace' in data) || (data.birthPlace is string && data.birthPlace.size() <= 60)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAnalysisRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.profileId is string && isValidId(data.profileId) &&
+             data.profileName is string && data.profileName.size() >= 1 && data.profileName.size() <= 40 &&
+             data.analysisType is string &&
+             data.analysisType in ['COMPREHENSIVE', 'ZIWEI_SIHUA', 'BAZI_DESTINY', 'ANNUAL_FORTUNE', 'DECADE_FORTUNE'] &&
+             data.targetYear is int && data.targetYear >= 1901 && data.targetYear <= 2100 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 16000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/birthProfiles/{profileId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow delete: if isOwner(userId) && isValidId(profileId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'gender',
+                         'birthYear', 'birthMonth', 'birthDay',
+                         'birthHour', 'birthMinute',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'gender',
+                         'birthYear', 'birthMonth', 'birthDay',
+                         'birthHour', 'birthMinute',
+                         'birthPlace', 'notes',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidBirthProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       isValidBirthProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'gender',
+                         'birthYear', 'birthMonth', 'birthDay',
+                         'birthHour', 'birthMinute',
+                         'birthPlace', 'notes',
+                         'updatedAt'
+                       ]);
+    }
+
+    match /users/{userId}/analysisRecords/{recordId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(recordId);
+      allow delete: if isOwner(userId) && isValidId(recordId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(recordId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'profileId', 'profileName',
+                         'analysisType', 'targetYear',
+                         'summary', 'content',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'profileId', 'profileName',
+                         'analysisType', 'targetYear',
+                         'summary', 'content',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAnalysisRecord(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(recordId) &&
+                       isValidAnalysisRecord(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().profileId == existing().profileId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'profileName', 'summary', 'content', 'updatedAt'
+                       ]);
+    }
+  }
+}
